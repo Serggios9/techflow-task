@@ -1,1 +1,57 @@
-<!-- Página Principal-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechFlow Task Manager</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f5f7; margin: 0; color: #222; }
+    header { background: #1f2937; color: #fff; padding: 20px 40px; }
+    main { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    form, .tarefa { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px;
+                    box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    input, select, textarea { width: 100%; padding: 8px; margin: 6px 0 12px;
+                              box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { background: #2563eb; color: #fff; border: 0; padding: 10px 18px;
+             border-radius: 4px; cursor: pointer; }
+    .aviso { background: #fee2e2; padding: 10px; border-radius: 4px; margin-bottom: 16px; }
+    .tag { font-size: 12px; padding: 3px 8px; border-radius: 10px; color: #fff; }
+    .ALTA { background: #dc2626; } .MEDIA { background: #d97706; } .BAIXA { background: #16a34a; }
+    .status { color: #555; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header><h1>TechFlow Task Manager</h1></header>
+  <main>
+    {% for mensagem in get_flashed_messages() %}
+      <div class="aviso">{{ mensagem }}</div>
+    {% endfor %}
+
+    <form method="post" action="/tarefas">
+      <label>Título</label>
+      <input type="text" name="titulo" required>
+      <label>Descrição</label>
+      <textarea name="descricao" rows="2"></textarea>
+      <label>Prioridade</label>
+      <select name="prioridade">
+        {% for p in prioridades %}
+          <option value="{{ p.value }}" {% if p.value == 'MEDIA' %}selected{% endif %}>{{ p.value }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Nova tarefa</button>
+    </form>
+
+    <h2>Tarefas</h2>
+    {% for t in tarefas %}
+      <div class="tarefa">
+        <strong>{{ t.titulo }}</strong>
+        <span class="tag {{ t.prioridade.value }}">{{ t.prioridade.value }}</span>
+        <p>{{ t.descricao }}</p>
+        <span class="status">{{ t.status.value }} · criada em {{ t.data_criacao.strftime('%d/%m/%Y %H:%M') }}</span>
+      </div>
+    {% else %}
+      <p>Nenhuma tarefa cadastrada ainda.</p>
+    {% endfor %}
+  </main>
+</body>
+</html>
