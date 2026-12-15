@@ -1,4 +1,4 @@
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 from src.gerenciador import GerenciadorTarefas
 from src.models import Prioridade
@@ -31,6 +31,35 @@ def criar():
         flash(str(erro))
     return redirect(url_for("index"))
 
+@app.route("/tarefas/<int:id_tarefa>/editar", methods=["GET", "POST"])
+def editar(id_tarefa):
+    """Mostra o formulário de edição (GET) e salva as alterações (POST)."""
+    tarefa = gerenciador.buscar_tarefa(id_tarefa)
+    if tarefa is None:
+        abort(404)
+
+    if request.method == "POST":
+        try:
+            prioridade = Prioridade(request.form.get("prioridade", "MEDIA"))
+            gerenciador.editar_tarefa(
+                id_tarefa,
+                request.form.get("titulo", ""),
+                request.form.get("descricao", ""),
+                prioridade,
+            )
+            return redirect(url_for("index"))
+        except ValueError as erro:
+            flash(str(erro))
+
+    return render_template("editar.html", tarefa=tarefa, prioridades=Prioridade)
+
+
+@app.route("/tarefas/<int:id_tarefa>/excluir", methods=["POST"])
+def excluir(id_tarefa):
+    """Exclui a tarefa e volta para a página inicial."""
+    if not gerenciador.excluir_tarefa(id_tarefa):
+        abort(404)
+    return redirect(url_for("index"))
 
 if __name__ == "__main__":
     app.run(debug=True)
