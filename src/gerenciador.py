@@ -62,3 +62,27 @@ class GerenciadorTarefas:
         ).fetchall()
         conexao.close()
         return [self._linha_para_tarefa(linha) for linha in linhas]
+
+    def editar_tarefa(self, id_tarefa, titulo, descricao, prioridade):
+        """Atualiza os dados de uma tarefa. Devolve None se ela não existir."""
+        if not titulo or not titulo.strip():
+            raise ValueError("O título da tarefa é obrigatório.")
+
+        conexao = conectar(self.caminho)
+        cursor = conexao.execute(
+            "UPDATE tarefas SET titulo = ?, descricao = ?, prioridade = ? WHERE id = ?",
+            (titulo.strip(), descricao, prioridade.value, id_tarefa),
+        )
+        conexao.commit()
+        encontrada = cursor.rowcount > 0
+        conexao.close()
+        return self.buscar_tarefa(id_tarefa) if encontrada else None
+
+    def excluir_tarefa(self, id_tarefa):
+        """Apaga uma tarefa. Devolve True se apagou e False se ela não existia."""
+        conexao = conectar(self.caminho)
+        cursor = conexao.execute("DELETE FROM tarefas WHERE id = ?", (id_tarefa,))
+        conexao.commit()
+        apagou = cursor.rowcount > 0
+        conexao.close()
+        return apagou
