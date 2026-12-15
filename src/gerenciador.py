@@ -86,3 +86,15 @@ class GerenciadorTarefas:
         apagou = cursor.rowcount > 0
         conexao.close()
         return apagou
+
+    def atualizar_status(self, id_tarefa, status):
+        """Muda o status de uma tarefa. Devolve None se ela não existir."""
+        conexao = conectar(self.caminho)
+        cursor = conexao.execute(
+            "UPDATE tarefas SET status = ? WHERE id = ?",
+            (status.value, id_tarefa),
+        )
+        conexao.commit()
+        encontrada = cursor.rowcount > 0
+        conexao.close()
+        return self.buscar_tarefa(id_tarefa) if encontrada else None
