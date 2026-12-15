@@ -1,7 +1,7 @@
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 from src.gerenciador import GerenciadorTarefas
-from src.models import Prioridade
+from src.models import Prioridade, Status
 
 app = Flask(__name__)
 # Chave usada pelo Flask para exibir mensagens de aviso (apenas para desenvolvimento)
@@ -14,7 +14,7 @@ gerenciador = GerenciadorTarefas()
 def index():
     """Página principal: mostra o formulário e a lista de tarefas."""
     tarefas = gerenciador.listar_tarefas()
-    return render_template("index.html", tarefas=tarefas, prioridades=Prioridade)
+    return render_template("index.html", tarefas=tarefas, prioridades=Prioridade, statuses=Status)
 
 
 @app.route("/tarefas", methods=["POST"])
@@ -59,6 +59,17 @@ def excluir(id_tarefa):
     """Exclui a tarefa e volta para a página inicial."""
     if not gerenciador.excluir_tarefa(id_tarefa):
         abort(404)
+    return redirect(url_for("index"))
+
+@app.route("/tarefas/<int:id_tarefa>/status", methods=["POST"])
+def mudar_status(id_tarefa):
+    """Muda o status de uma tarefa e volta para a página inicial."""
+    try:
+        status = Status(request.form.get("status", ""))
+    except ValueError:
+        abort(400)  # status inválido
+    if gerenciador.atualizar_status(id_tarefa, status) is None:
+        abort(404)  # tarefa inexistente
     return redirect(url_for("index"))
 
 if __name__ == "__main__":

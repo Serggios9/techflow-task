@@ -23,6 +23,7 @@
     .botao { display: inline-block; background: #2563eb; color: #fff; padding: 8px 14px;
              border-radius: 4px; text-decoration: none; font-size: 14px; }
     .excluir { background: #dc2626; padding: 8px 14px; font-size: 14px; }
+    .acoes select { width: auto; margin: 0 6px 0 0; padding: 7px; }
   </style>
 </head>
 <body>
@@ -54,6 +55,13 @@
         <p>{{ t.descricao }}</p>
         <span class="status">{{ t.status.value }} · criada em {{ t.data_criacao.strftime('%d/%m/%Y %H:%M') }}</span>
                 <div class="acoes">
+                    <form method="post" action="/tarefas/{{ t.id }}/status">
+            <select name="status" onchange="this.form.submit()">
+              {% for s in statuses %}
+                <option value="{{ s.value }}" {% if s == t.status %}selected{% endif %}>{{ s.value }}</option>
+              {% endfor %}
+            </select>
+          </form>          
           <a class="botao" href="/tarefas/{{ t.id }}/editar">Editar</a>
           <form method="post" action="/tarefas/{{ t.id }}/excluir"
                 onsubmit="return confirm('Excluir esta tarefa?');">
