@@ -18,6 +18,11 @@
     .tag { font-size: 12px; padding: 3px 8px; border-radius: 10px; color: #fff; }
     .ALTA { background: #dc2626; } .MEDIA { background: #d97706; } .BAIXA { background: #16a34a; }
     .status { color: #555; font-size: 13px; }
+        .acoes { margin-top: 10px; }
+    .acoes form { display: inline; padding: 0; margin: 0; background: none; box-shadow: none; }
+    .botao { display: inline-block; background: #2563eb; color: #fff; padding: 8px 14px;
+             border-radius: 4px; text-decoration: none; font-size: 14px; }
+    .excluir { background: #dc2626; padding: 8px 14px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -48,6 +53,13 @@
         <span class="tag {{ t.prioridade.value }}">{{ t.prioridade.value }}</span>
         <p>{{ t.descricao }}</p>
         <span class="status">{{ t.status.value }} · criada em {{ t.data_criacao.strftime('%d/%m/%Y %H:%M') }}</span>
+                <div class="acoes">
+          <a class="botao" href="/tarefas/{{ t.id }}/editar">Editar</a>
+          <form method="post" action="/tarefas/{{ t.id }}/excluir"
+                onsubmit="return confirm('Excluir esta tarefa?');">
+            <button type="submit" class="excluir">Excluir</button>
+          </form>
+        </div>
       </div>
     {% else %}
       <p>Nenhuma tarefa cadastrada ainda.</p>
