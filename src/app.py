@@ -43,6 +43,7 @@ def criar():
         flash(str(erro))
     return redirect(url_for("index"))
 
+
 @app.route("/tarefas/<int:id_tarefa>/editar", methods=["GET", "POST"])
 def editar(id_tarefa):
     """Mostra o formulário de edição (GET) e salva as alterações (POST)."""
@@ -73,6 +74,7 @@ def excluir(id_tarefa):
         abort(404)
     return redirect(url_for("index"))
 
+
 @app.route("/tarefas/<int:id_tarefa>/status", methods=["POST"])
 def mudar_status(id_tarefa):
     """Muda o status de uma tarefa e volta para a página inicial."""
@@ -83,6 +85,7 @@ def mudar_status(id_tarefa):
     if gerenciador.atualizar_status(id_tarefa, status) is None:
         abort(404)  # tarefa inexistente
     return redirect(url_for("index"))
+
 
 if __name__ == "__main__":
     app.run(debug=True)
