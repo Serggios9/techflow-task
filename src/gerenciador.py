@@ -98,3 +98,18 @@ class GerenciadorTarefas:
         encontrada = cursor.rowcount > 0
         conexao.close()
         return self.buscar_tarefa(id_tarefa) if encontrada else None
+
+    def contar_por_status(self):
+        """Devolve quantas tarefas existem em cada status (inclusive zero)."""
+        # Começa com todos os status zerados, para o painel nunca ficar sem coluna
+        contagem = {status: 0 for status in Status}
+
+        conexao = conectar(self.caminho)
+        linhas = conexao.execute(
+            "SELECT status, COUNT(*) AS total FROM tarefas GROUP BY status"
+        ).fetchall()
+        conexao.close()
+
+        for linha in linhas:
+            contagem[Status(linha["status"])] = linha["total"]
+        return contagem
