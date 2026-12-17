@@ -24,6 +24,11 @@
              border-radius: 4px; text-decoration: none; font-size: 14px; }
     .excluir { background: #dc2626; padding: 8px 14px; font-size: 14px; }
     .acoes select { width: auto; margin: 0 6px 0 0; padding: 7px; }
+        .painel { display: flex; gap: 12px; margin-bottom: 20px; }
+    .indicador { flex: 1; background: #fff; border-radius: 8px; padding: 14px; text-align: center;
+                 box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .indicador strong { display: block; font-size: 28px; }
+    .indicador span { font-size: 13px; color: #555; }
   </style>
 </head>
 <body>
@@ -32,6 +37,20 @@
     {% for mensagem in get_flashed_messages() %}
       <div class="aviso">{{ mensagem }}</div>
     {% endfor %}
+
+        <h2>Painel</h2>
+    <div class="painel">
+      {% for s in statuses %}
+        <div class="indicador">
+          <strong>{{ contagem[s] }}</strong>
+          <span>{{ s.value.replace('_', ' ') }}</span>
+        </div>
+      {% endfor %}
+      <div class="indicador">
+        <strong>{{ percentual }}%</strong>
+        <span>CONCLUÍDO ({{ total }} no total)</span>
+      </div>
+    </div>
 
     <form method="post" action="/tarefas">
       <label>Título</label>

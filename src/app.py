@@ -12,9 +12,21 @@ gerenciador = GerenciadorTarefas()
 
 @app.route("/")
 def index():
-    """Página principal: mostra o formulário e a lista de tarefas."""
+    """Página principal: mostra o painel, o formulário e a lista de tarefas."""
     tarefas = gerenciador.listar_tarefas()
-    return render_template("index.html", tarefas=tarefas, prioridades=Prioridade, statuses=Status)
+    contagem = gerenciador.contar_por_status()
+    total = sum(contagem.values())
+    # Percentual de tarefas concluídas (evita dividir por zero)
+    percentual = round(contagem[Status.CONCLUIDO] * 100 / total) if total else 0
+    return render_template(
+        "index.html",
+        tarefas=tarefas,
+        prioridades=Prioridade,
+        statuses=Status,
+        contagem=contagem,
+        total=total,
+        percentual=percentual,
+    )
 
 
 @app.route("/tarefas", methods=["POST"])
