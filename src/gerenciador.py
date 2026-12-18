@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from src.database import CAMINHO_BANCO, conectar, criar_tabela
 from src.models import Prioridade, Status, Tarefa
@@ -21,17 +21,18 @@ class GerenciadorTarefas:
             prioridade=Prioridade(linha["prioridade"]),
             status=Status(linha["status"]),
             data_criacao=datetime.fromisoformat(linha["data_criacao"]),
+            prazo=date.fromisoformat(linha["prazo"]) if linha["prazo"] else None,
         )
 
-    def criar_tarefa(self, titulo, descricao="", prioridade=Prioridade.MEDIA):
+    def criar_tarefa(self, titulo, descricao="", prioridade=Prioridade.MEDIA, prazo=None):
         """Cadastra uma nova tarefa e devolve a tarefa criada."""
         if not titulo or not titulo.strip():
             raise ValueError("O título da tarefa é obrigatório.")
 
         conexao = conectar(self.caminho)
         cursor = conexao.execute(
-            "INSERT INTO tarefas (titulo, descricao, prioridade) VALUES (?, ?, ?)",
-            (titulo.strip(), descricao, prioridade.value),
+            "INSERT INTO tarefas (titulo, descricao, prioridade, prazo) VALUES (?, ?, ?, ?)",
+            (titulo.strip(), descricao, prioridade.value, prazo.isoformat() if prazo else None),
         )
         conexao.commit()
         novo_id = cursor.lastrowid
@@ -63,15 +64,21 @@ class GerenciadorTarefas:
         conexao.close()
         return [self._linha_para_tarefa(linha) for linha in linhas]
 
-    def editar_tarefa(self, id_tarefa, titulo, descricao, prioridade):
+    def editar_tarefa(self, id_tarefa, titulo, descricao, prioridade, prazo=None):
         """Atualiza os dados de uma tarefa. Devolve None se ela não existir."""
         if not titulo or not titulo.strip():
             raise ValueError("O título da tarefa é obrigatório.")
 
         conexao = conectar(self.caminho)
         cursor = conexao.execute(
-            "UPDATE tarefas SET titulo = ?, descricao = ?, prioridade = ? WHERE id = ?",
-            (titulo.strip(), descricao, prioridade.value, id_tarefa),
+            "UPDATE tarefas SET titulo = ?, descricao = ?, prioridade = ?, prazo = ? WHERE id = ?",
+            (
+                titulo.strip(),
+                descricao,
+                prioridade.value,
+                prazo.isoformat() if prazo else None,
+                id_tarefa,
+            ),
         )
         conexao.commit()
         encontrada = cursor.rowcount > 0
