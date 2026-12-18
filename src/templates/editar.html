@@ -36,6 +36,8 @@
           <option value="{{ p.value }}" {% if p == tarefa.prioridade %}selected{% endif %}>{{ p.value }}</option>
         {% endfor %}
       </select>
+      <label>Prazo de entrega (opcional)</label>
+      <input type="date" name="prazo" value="{{ tarefa.prazo.isoformat() if tarefa.prazo else '' }}">
       <button type="submit">Salvar alterações</button>
       <a href="/">Cancelar</a>
     </form>

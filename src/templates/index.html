@@ -29,6 +29,7 @@
                  box-shadow: 0 1px 3px rgba(0,0,0,.12); }
     .indicador strong { display: block; font-size: 28px; }
     .indicador span { font-size: 13px; color: #555; }
+    .atrasada { border-left: 5px solid #dc2626; background: #fef2f2; }
   </style>
 </head>
 <body>
@@ -49,6 +50,10 @@
       <div class="indicador">
         <strong>{{ percentual }}%</strong>
         <span>CONCLUÍDO ({{ total }} no total)</span>
+        <div class="indicador">
+        <strong>{{ atrasadas }}</strong>
+        <span>ATRASADAS</span>
+      </div>
       </div>
     </div>
 
@@ -63,16 +68,21 @@
           <option value="{{ p.value }}" {% if p.value == 'MEDIA' %}selected{% endif %}>{{ p.value }}</option>
         {% endfor %}
       </select>
+      <label>Prazo de entrega (opcional)</label>
+      <input type="date" name="prazo">
       <button type="submit">Nova tarefa</button>
     </form>
 
     <h2>Tarefas</h2>
     {% for t in tarefas %}
-      <div class="tarefa">
+        <div class="tarefa{% if t.atrasada %} atrasada{% endif %}">
         <strong>{{ t.titulo }}</strong>
         <span class="tag {{ t.prioridade.value }}">{{ t.prioridade.value }}</span>
         <p>{{ t.descricao }}</p>
         <span class="status">{{ t.status.value }} · criada em {{ t.data_criacao.strftime('%d/%m/%Y %H:%M') }}</span>
+                {% if t.prazo %}
+          <br><span class="status">Prazo: {{ t.prazo.strftime('%d/%m/%Y') }}{% if t.atrasada %} · <strong style="color:#dc2626">ATRASADA</strong>{% endif %}</span>
+        {% endif %}
                 <div class="acoes">
                     <form method="post" action="/tarefas/{{ t.id }}/status">
             <select name="status" onchange="this.form.submit()">
