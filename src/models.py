@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
+from typing import Optional
 
 
 class Prioridade(Enum):
@@ -26,3 +27,14 @@ class Tarefa:
     prioridade: Prioridade
     status: Status
     data_criacao: datetime
+
+    prazo: Optional[date] = None
+
+    @property
+    def atrasada(self):
+        """Está atrasada se o prazo já passou e a tarefa não foi concluída."""
+        return (
+            self.prazo is not None
+            and self.prazo < date.today()
+            and self.status != Status.CONCLUIDO
+        )

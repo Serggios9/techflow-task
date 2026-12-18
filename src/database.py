@@ -14,7 +14,7 @@ def conectar(caminho=CAMINHO_BANCO):
 
 
 def criar_tabela(caminho=CAMINHO_BANCO):
-    """Cria a tabela de tarefas."""
+    """Cria a tabela de tarefas, caso ela ainda não exista."""
     conexao = conectar(caminho)
     conexao.execute(
         """
@@ -24,10 +24,15 @@ def criar_tabela(caminho=CAMINHO_BANCO):
             descricao TEXT,
             prioridade TEXT NOT NULL DEFAULT 'MEDIA',
             status TEXT NOT NULL DEFAULT 'A_FAZER',
-            data_criacao TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            data_criacao TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            prazo TEXT
         )
         """
     )
+    # Bancos criados antes da mudança de escopo não têm a coluna "prazo"
+    colunas = [c["name"] for c in conexao.execute("PRAGMA table_info(tarefas)")]
+    if "prazo" not in colunas:
+        conexao.execute("ALTER TABLE tarefas ADD COLUMN prazo TEXT")
     conexao.commit()
     conexao.close()
 
